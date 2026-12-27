@@ -32,7 +32,7 @@ main{padding:28px 0 60px}
 .alert{display:none;align-items:center;gap:14px;border:1px solid var(--ln);border-left:2px solid var(--g);background:var(--soft);padding:14px 18px;margin-bottom:22px;font-size:15px}
 .alert.show{display:flex}
 .alert b{font-weight:500}
-.kpi{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--ln);border-radius:6px;margin-bottom:34px}
+.kpi{display:grid;grid-template-columns:repeat(5,1fr);border:1px solid var(--ln);border-radius:6px;margin-bottom:34px}
 .kpi div{padding:20px 24px;border-right:1px solid var(--ln)}
 .kpi div:last-child{border-right:0}
 .kpi small{display:block;font-size:13.5px;color:var(--mu)}
@@ -66,6 +66,8 @@ select.st.s5{background-color:var(--ink);color:#fff;border-color:var(--ink)}
 .saving{opacity:.45}
 .ok{animation:ok 1.2s}
 @keyframes ok{0%{background:#f3ede4}100%{background:transparent}}
+.kind{display:inline-block;border:1px solid var(--ink);border-radius:20px;padding:1px 10px;font-size:13px}
+.kind.sms{border-color:var(--g);color:var(--g)}
 .empty{padding:40px;text-align:center;color:var(--mu);border-bottom:1px solid var(--ln)}
 .grid2{display:grid;grid-template-columns:1.35fr 1fr;gap:28px}
 .perf td{font-size:14.5px}
@@ -97,8 +99,9 @@ select.st.s5{background-color:var(--ink);color:#fff;border-color:var(--ink)}
   .brand b{font-size:16px}
   .upd{display:none}
   .kpi{grid-template-columns:1fr 1fr}
-  .kpi div:nth-child(2){border-right:0}
-  .kpi div:nth-child(-n+2){border-bottom:1px solid var(--ln)}
+  .kpi div:nth-child(2n){border-right:0}
+  .kpi div:nth-child(-n+4){border-bottom:1px solid var(--ln)}
+  .kpi div:nth-child(5){grid-column:1 / -1}
   .kpi b{font-size:28px}
   .grid2{grid-template-columns:1fr}
   .search{width:100%}
@@ -120,6 +123,9 @@ select.st.s5{background-color:var(--ink);color:#fff;border-color:var(--ink)}
   .tbl td.c-topic{grid-column:1 / -1;max-width:none}
   .tbl td.c-memo{grid-column:1 / -1}
   .perf thead{display:table-header-group}
+  .tbl.taps thead{display:none}
+  .tbl.taps tr{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;padding:12px 2px}
+  .tbl.taps td{width:auto}
   .perf .hide-m{display:none}
 }
 </style>
@@ -181,8 +187,10 @@ function inPeriod(t, p, offset){
 }
 function baseLeads(){ return state.data.leads.filter(function(l){ return state.showTest || !/^TEST/.test(l.c); }); }
 function periodLeads(off){ return baseLeads().filter(function(l){ return inPeriod(l.t,state.period,off); }); }
+function devName(d){ return ({'insta-app':'인스타 앱','kakao-app':'카카오톡','fb-app':'페이스북 앱','threads-app':'스레드 앱','youtube-app':'유튜브 앱','iOS':'아이폰','Android':'안드로이드','PC':'PC'})[d]||d||'-'; }
 function cnt(arr,f){ var n=0; arr.forEach(function(x){ if(f(x)) n++; }); return n; }
 var VISIT=['방문 예약','방문','계약'];
+function periodTaps(off){ return (state.data.taps||[]).filter(function(x){ return (state.showTest || !/^TEST/.test(x.c)) && inPeriod(x.t,state.period,off); }); }
 
 /* ---------- 화면 ---------- */
 function render(){
@@ -199,6 +207,7 @@ function render(){
   h+='<div class="bar"><div class="chips" id="per">'+[['1','오늘'],['7','7일'],['30','30일'],['all','전체']].map(function(p){return '<button class="chip'+(state.period===p[0]?' on':'')+'" data-p="'+p[0]+'">'+p[1]+'</button>';}).join('')+'</div></div>';
   h+='<div class="alert'+(waiting.length?' show':'')+'" id="al"><span>전체 기간에 아직 연락하지 않은 신청 <b>'+waiting.length+'건</b>이 있습니다. 신청 직후 전화가 가장 잘 연결됩니다.</span><div class="sp"></div><button class="btn" id="alb">새 신청만 보기</button></div>';
 
+  var T=periodTaps(0), tc=cnt(T,function(x){return x.kind==='전화';});
   var n=L.length, pn=prev?prev.length:null;
   var vis=cnt(L,function(l){return VISIT.indexOf(l.status)>=0;}), con=cnt(L,function(l){return l.status==='계약';});
   var contacted=cnt(L,function(l){return !!l.status && l.status!=='부재';});
@@ -208,6 +217,7 @@ function render(){
     '<div><small>연락한 신청</small><b>'+contacted+'<span>건</span></b><em>'+(n?Math.round(contacted/n*100):0)+'% 연락 완료</em></div>'+
     '<div><small>방문 예약 이상</small><b>'+vis+'<span>건</span></b><em>방문 예약 · 방문 · 계약</em></div>'+
     '<div><small>계약</small><b>'+con+'<span>건</span></b><em>신청 대비 '+(n?Math.round(con/n*100):0)+'%</em></div>'+
+    '<div><small>전화 · 문자 버튼</small><b>'+T.length+'<span>회</span></b><em>전화 '+tc+' · 문자 '+(T.length-tc)+'</em></div>'+
   '</div>';
 
   // 신청 목록
@@ -234,17 +244,28 @@ function render(){
   });
   h+='</tbody></table></section>';
 
+
+  // 전화·문자 버튼 기록
+  var TR=T.slice().reverse().slice(0,50);
+  h+='<section class="sec"><div class="sec-h"><h2>전화 · 문자 버튼 기록</h2><p>페이지에서 전화·문자 버튼을 누른 기록입니다. 누가 걸었는지는 휴대폰 통화 기록에서 확인해 주세요.</p></div>';
+  h+='<table class="tbl taps"><thead><tr><th>누른 시각</th><th>종류</th><th>들어온 영상</th><th>누른 곳</th><th>기기</th></tr></thead><tbody>';
+  if(!TR.length) h+='<tr><td colspan="5" class="empty">이 기간에 누른 기록이 없습니다</td></tr>';
+  TR.forEach(function(x){ var t=x.t.slice(5).replace('-','.');
+    h+='<tr><td class="t">'+esc(t.slice(0,5))+' <small style="display:inline">'+esc(t.slice(6))+'</small></td><td><span class="kind'+(x.kind==='문자'?' sms':'')+'">'+esc(x.kind)+'</span></td><td><span class="code">'+esc(x.c)+'</span></td><td>'+esc(x.where)+'</td><td style="color:var(--mu)">'+esc(devName(x.dev))+'</td></tr>'; });
+  h+='</tbody></table>'+(T.length>50?'<p style="font-size:13px;color:var(--mu);margin-top:8px">최근 50건만 보여 줍니다 (이 기간 전체 '+T.length+'회)</p>':'')+'</section>';
+
   // 영상별 성과 + 날짜별
   var codes={};
+  T.forEach(function(x){ var c=codes[x.c]=codes[x.c]||{lead:0,vis:0,con:0,view:0,tap:0}; c.tap=(c.tap||0)+1; });
   L.forEach(function(l){ var c=codes[l.c]=codes[l.c]||{lead:0,vis:0,con:0,view:0}; c.lead++; if(VISIT.indexOf(l.status)>=0)c.vis++; if(l.status==='계약')c.con++; });
   Object.keys(d.viewDays||{}).forEach(function(k){ var p=k.split('|'); if(!state.showTest&&/^TEST/.test(p[1]))return; if(inPeriod(p[0],state.period,0)){ var c=codes[p[1]]=codes[p[1]]||{lead:0,vis:0,con:0,view:0}; c.view+=d.viewDays[k]; } });
   var list=Object.keys(codes).map(function(k){return [k,codes[k]];}).sort(function(a,b){return b[1].lead-a[1].lead||b[1].view-a[1].view;});
   var maxLead=Math.max.apply(null,[1].concat(list.map(function(x){return x[1].lead;})));
-  h+='<div class="grid2"><section class="sec"><div class="sec-h"><h2>영상별 성과</h2><p>링크 코드로 어느 영상에서 왔는지 셉니다</p></div>';
-  h+='<table class="tbl perf"><thead><tr><th>영상 코드</th><th class="n">페이지 열림</th><th class="n">신청</th><th class="n hide-m">신청률</th><th class="n">방문 이상</th><th class="n">계약</th><th class="hide-m" style="width:22%"></th></tr></thead><tbody>';
-  if(!list.length) h+='<tr><td colspan="7" class="empty">아직 기록이 없습니다</td></tr>';
+  h+='<div class="grid2"><section class="sec"><div class="sec-h"><h2>영상별 성과</h2><p>링크 코드로 어느 영상에서 왔는지 셉니다 · 신청률 = 신청 ÷ 페이지 열림</p></div>';
+  h+='<table class="tbl perf"><thead><tr><th>영상 코드</th><th class="n">페이지 열림</th><th class="n">신청</th><th class="n">전화·문자</th><th class="n hide-m">신청률</th><th class="n">방문 이상</th><th class="n">계약</th><th class="hide-m" style="width:22%"></th></tr></thead><tbody>';
+  if(!list.length) h+='<tr><td colspan="8" class="empty">아직 기록이 없습니다</td></tr>';
   list.forEach(function(x){ var c=x[1];
-    h+='<tr><td><span class="code">'+esc(x[0])+'</span></td><td class="n">'+c.view+'</td><td class="n"><b style="font-weight:600">'+c.lead+'</b></td><td class="n hide-m">'+(c.view?(Math.round(c.lead/c.view*1000)/10)+'%':'-')+'</td><td class="n">'+c.vis+'</td><td class="n">'+c.con+'</td><td class="hide-m"><div class="meter"><i style="width:'+Math.round(c.lead/maxLead*100)+'%"></i></div></td></tr>'; });
+    h+='<tr><td><span class="code">'+esc(x[0])+'</span></td><td class="n">'+c.view+'</td><td class="n"><b style="font-weight:600">'+c.lead+'</b></td><td class="n">'+(c.tap||0)+'</td><td class="n hide-m">'+(c.view?(Math.round(c.lead/c.view*1000)/10)+'%':'-')+'</td><td class="n">'+c.vis+'</td><td class="n">'+c.con+'</td><td class="hide-m"><div class="meter"><i style="width:'+Math.round(c.lead/maxLead*100)+'%"></i></div></td></tr>'; });
   h+='</tbody></table></section>';
 
   var span = state.period==='all'||state.period==='30' ? 30 : 14, t0=today(), dd=[];
@@ -298,7 +319,9 @@ function demo(){
       date:rnd()>.4?f(vd).slice(0,10):'',time:['11:00 ~ 12:00','14:00 ~ 15:00','16:00 ~ 17:00'][i%3],c:cs[Math.floor(rnd()*cs.length)],dup:i===9?'중복':'',status:(now-dt<36e5*30)?'':sts[Math.floor(rnd()*sts.length)],first:'',memo:i%7===0?'주말 방문 희망':''}); }
   leads.sort(function(a,b){return a.t<b.t?-1:1;}); leads.forEach(function(l,i){l.row=i+2;});
   var vd2={}; for(var j=0;j<20;j++){ var dd=f(new Date(now.getTime()-j*86400000)).slice(0,10); cs.forEach(function(c,ci){ vd2[dd+'|'+c]=(vd2[dd+'|'+c]||0)+Math.floor(rnd()*(ci<3?14:6)); }); }
-  return {ok:true,now:f(now),sheet:'',leads:leads,views:{},viewDays:vd2};
+  var taps=[]; for(var k=0;k<30;k++){ var tt=new Date(now.getTime()-Math.floor(rnd()*14*24*60)*60000); taps.push({t:f(tt),kind:rnd()>.3?'전화':'문자',c:cs[Math.floor(rnd()*cs.length)],dev:['insta-app','kakao-app','iOS','Android'][k%4],ref:'',where:['하단 바','떠있는 버튼','상단 명함','본문 전화'][k%4]}); }
+  taps.sort(function(a,b){return a.t<b.t?-1:1;});
+  return {ok:true,now:f(now),sheet:'',leads:leads,views:{},viewDays:vd2,taps:taps};
 }
 
 load();

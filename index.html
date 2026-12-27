@@ -167,6 +167,28 @@ img{display:block;width:100%;height:auto}
     if (S.api === 'TEST') { (window.__sent = window.__sent || []).push(payload); return Promise.resolve({ok:true,test:true}); }
     return fetch(S.api, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(payload) }).then(function(r){ return r.json(); });
   }
+  // 전화·문자 버튼 누름 기록 (대시보드용). 같은 버튼 10초 안 연타는 1번만
+  var lastTap = {};
+  function tapWhere(a){
+    if (a.classList.contains('head')) return '상단 명함';
+    if (a.classList.contains('c1')) return '본문 전화';
+    if (a.id === 'barTel') return '하단 바';
+    if (a.id === 'aTel' || a.id === 'aSms') return '떠있는 버튼';
+    return '기타';
+  }
+  document.addEventListener('click', function(e){
+    var a = e.target.closest && e.target.closest('a[href^="tel:"],a[href^="sms:"]');
+    if (!a) return;
+    var kind = a.getAttribute('href').indexOf('sms:') === 0 ? 'sms' : 'call';
+    var now = Date.now(); if (lastTap[kind] && now - lastTap[kind] < 10000) return; lastTap[kind] = now;
+    var body = JSON.stringify({ type:'tap', kind:kind, c:code, d:dev, r:ref, where:tapWhere(a) });
+    if (S.api === 'TEST') { (window.__sent = window.__sent || []).push(JSON.parse(body)); return; }
+    try {
+      if (navigator.sendBeacon && navigator.sendBeacon(S.api, new Blob([body], {type:'text/plain;charset=utf-8'}))) return;
+    } catch(x){}
+    try { fetch(S.api, { method:'POST', mode:'no-cors', keepalive:true, headers:{'Content-Type':'text/plain;charset=utf-8'}, body: body }); } catch(x){}
+  }, true);
+
   try { if (!sessionStorage.getItem('v_'+code)) { sessionStorage.setItem('v_'+code,'1'); send({type:'view', c:code, d:dev, r:ref}).catch(function(){}); } } catch(e){}
 
   [].forEach.call(document.querySelectorAll('form.lf'), function(f){
