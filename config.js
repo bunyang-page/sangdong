@@ -4,7 +4,7 @@ window.SITE = {
   api: 'https://script.google.com/macros/s/AKfycbwvQukO_zzcvVCl5HBzYpSdr0jcAYrbGWgzIciBBwy8Hot_q-MVOh5C_moLDsryTuyw0Q/exec',
 
   name: '상동역 롯데캐슬 시그니처',
-  phone: '010-6603-7916',          // 전화연결 버튼 번호
+  phone: '010-5105-3213',          // 전화연결 버튼 번호 (테스트용, 원래 010-6603-7916)
   manager: '이현수 팀장',           // 신청 완료 문구·개인정보 받는 사람
 
   // 상세페이지 이미지 (img 폴더, 위에서부터 순서대로). 문자열 = 이미지, {label} = 구역 제목, {call} = 전화 버튼
