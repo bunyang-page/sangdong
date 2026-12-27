@@ -302,11 +302,12 @@ function bind(){
   $('#tst').onchange=function(){ state.showTest=this.checked; render(); };
   var lo=$('#lo'); if(lo) lo.onclick=function(e){ e.preventDefault(); LS.del(KEYNAME); KEY=''; lockScreen(); };
   document.querySelectorAll('input.tdone').forEach(function(s){ s.onchange=function(){ saveTap(s,{done:s.checked?1:''}); }; });
-  document.querySelectorAll('input.tph').forEach(function(s){ s.onkeydown=function(e){ if(e.key==='Enter') s.blur(); }; s.onchange=function(){ saveTap(s,{phone:s.value}); }; });
-  document.querySelectorAll('input.tmemo').forEach(function(s){ s.onkeydown=function(e){ if(e.key==='Enter') s.blur(); }; s.onchange=function(){ saveTap(s,{memo:s.value}); }; });
+  function hook(s, fn){ var orig=s.value; var commit=function(){ if(s.value!==orig){ orig=s.value; fn(s); } };
+    s.onchange=commit; s.onblur=commit; s.onkeydown=function(e){ if(e.key==='Enter'){ e.preventDefault(); commit(); } }; }
+  document.querySelectorAll('input.tph').forEach(function(s){ hook(s,function(s){ saveTap(s,{phone:s.value}); }); });
+  document.querySelectorAll('input.tmemo').forEach(function(s){ hook(s,function(s){ saveTap(s,{memo:s.value}); }); });
   document.querySelectorAll('select.st').forEach(function(s){ s.onchange=function(){ save(s, {status:s.value}); }; });
-  document.querySelectorAll('input.memo').forEach(function(s){ s.onkeydown=function(e){ if(e.key==='Enter') s.blur(); };
-    s.onchange=function(){ save(s, {memo:s.value}); }; });
+  document.querySelectorAll('input.memo[data-row]').forEach(function(s){ hook(s,function(s){ save(s, {memo:s.value}); }); });
 }
 
 function save(el, patch){
