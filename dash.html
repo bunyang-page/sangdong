@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>상담 신청 현황</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<style>
+:root{--g:#907858;--ink:#1a1a1a;--tx:#333;--mu:#707070;--ln:#e5e5e5;--soft:#f7f7f7}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans KR','Malgun Gothic',sans-serif;color:var(--ink);background:#fff;word-break:keep-all;letter-spacing:-.2px;font-size:15px}
+button,input,select{font:inherit;color:inherit}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 28px}
+header{border-bottom:1px solid var(--ln);position:sticky;top:0;background:#fff;z-index:5}
+header .wrap{display:flex;align-items:center;gap:16px;height:68px}
+.brand small{display:block;font-family:Manrope,sans-serif;font-size:12px;color:var(--g);letter-spacing:.4px}
+.brand b{font-size:18px;font-weight:500}
+.sp{flex:1}
+.upd{font-size:13px;color:var(--mu)}
+.btn{border:1px solid #cfcfcf;background:#fff;border-radius:40px;padding:7px 16px;font-size:14px;cursor:pointer;white-space:nowrap;text-decoration:none;display:inline-block}
+.btn:hover{border-color:var(--ink)}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}
+main{padding:28px 0 60px}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--ln);background:#fff;border-radius:40px;padding:6px 14px;font-size:14px;cursor:pointer;color:var(--tx)}
+.chip.on{border-color:var(--ink);background:var(--ink);color:#fff}
+.chip i{font-style:normal;font-family:Manrope,sans-serif;margin-left:5px;opacity:.75}
+.alert{display:none;align-items:center;gap:14px;border:1px solid var(--ln);border-left:2px solid var(--g);background:var(--soft);padding:14px 18px;margin-bottom:22px;font-size:15px}
+.alert.show{display:flex}
+.alert b{font-weight:500}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--ln);border-radius:6px;margin-bottom:34px}
+.kpi div{padding:20px 24px;border-right:1px solid var(--ln)}
+.kpi div:last-child{border-right:0}
+.kpi small{display:block;font-size:13.5px;color:var(--mu)}
+.kpi b{display:block;font-family:Manrope,'Noto Sans KR',sans-serif;font-size:34px;font-weight:600;letter-spacing:-1px;margin-top:4px;line-height:1.2}
+.kpi b span{font-family:'Noto Sans KR';font-size:15px;font-weight:400;color:var(--mu);margin-left:3px;letter-spacing:0}
+.kpi em{display:block;font-style:normal;font-size:13px;color:var(--mu);margin-top:2px}
+.kpi em.up{color:var(--g)}
+h2{font-size:21px;font-weight:500;letter-spacing:-.5px}
+.sec{margin-bottom:44px}
+.sec-h{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.sec-h p{font-size:13.5px;color:var(--mu)}
+.search{border:1px solid var(--ln);border-radius:40px;padding:7px 16px;width:220px;font-size:14px}
+.search:focus,select:focus,.memo:focus{outline:none;border-color:var(--g)}
+table{width:100%;border-collapse:collapse}
+.tbl{border-top:2px solid var(--ink)}
+.tbl th{font-size:13.5px;font-weight:500;color:var(--mu);text-align:left;padding:11px 12px;border-bottom:1px solid var(--ln);white-space:nowrap;background:#fff}
+.tbl td{padding:12px 12px;border-bottom:1px solid #eee;vertical-align:middle;font-size:14.5px}
+.tbl tr.new td:first-child{box-shadow:inset 2px 0 0 var(--g)}
+.tbl .t{white-space:nowrap;color:var(--tx)}
+.tbl .t small{display:block;color:var(--mu);font-size:12.5px}
+.nm{font-weight:500;white-space:nowrap}
+.dup{display:inline-block;font-size:11.5px;border:1px solid #cfcfcf;color:var(--mu);border-radius:20px;padding:0 7px;margin-left:5px;font-weight:400;vertical-align:1px}
+.tel{white-space:nowrap;text-decoration:none;border-bottom:1px solid #ccc}
+.code{font-family:Manrope,sans-serif;font-size:13.5px;color:var(--g);font-weight:600;white-space:nowrap}
+.topic{color:var(--tx);max-width:240px;font-size:14px}
+.vis{white-space:nowrap}
+select.st{border:1px solid #cfcfcf;border-radius:40px;padding:5px 28px 5px 12px;font-size:13.5px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23999'/%3E%3C/svg%3E") no-repeat right 11px center;appearance:none;cursor:pointer;min-width:104px}
+select.st.s0{border-color:var(--g);color:var(--g)}
+select.st.s5{background-color:var(--ink);color:#fff;border-color:var(--ink)}
+.memo{border:1px solid transparent;border-bottom:1px solid var(--ln);padding:5px 4px;width:100%;min-width:140px;font-size:13.5px;background:transparent}
+.saving{opacity:.45}
+.ok{animation:ok 1.2s}
+@keyframes ok{0%{background:#f3ede4}100%{background:transparent}}
+.empty{padding:40px;text-align:center;color:var(--mu);border-bottom:1px solid var(--ln)}
+.grid2{display:grid;grid-template-columns:1.35fr 1fr;gap:28px}
+.perf td{font-size:14.5px}
+.perf .n{font-family:Manrope,sans-serif;text-align:right;white-space:nowrap}
+.perf th.n{text-align:right}
+.meter{height:6px;background:#eee;border-radius:3px;min-width:60px;position:relative}
+.meter i{position:absolute;left:0;top:0;bottom:0;background:var(--g);border-radius:3px}
+.chart{border:1px solid var(--ln);border-radius:6px;padding:20px 18px 12px}
+.cols{display:flex;align-items:flex-end;gap:5px;height:170px}
+.cols div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.cols b{font-family:Manrope,sans-serif;font-size:11.5px;font-weight:600;color:var(--ink);margin-bottom:3px}
+.cols span{width:100%;max-width:26px;background:var(--g);border-radius:2px 2px 0 0;min-height:1px}
+.cols span.z{background:#e9e9e9}
+.lbl{display:flex;gap:5px;margin-top:6px;border-top:1px solid var(--ln);padding-top:6px}
+.lbl div{flex:1;text-align:center;font-size:11px;color:var(--mu);font-family:Manrope,sans-serif}
+.foot{font-size:13px;color:var(--mu);border-top:1px solid var(--ln);padding-top:16px;display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.foot label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.lock{max-width:420px;margin:120px auto;padding:0 24px;text-align:center}
+.lock h1{font-size:26px;font-weight:400;margin:8px 0 10px}
+.lock p{color:var(--mu);font-size:14.5px;line-height:1.6}
+.lock input{width:100%;border:1px solid #cfcfcf;border-radius:40px;padding:12px 18px;margin:22px 0 10px;text-align:center}
+.lock .err{color:#a14b3a;font-size:13.5px;min-height:20px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:40px;padding:10px 20px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+.demo{background:var(--soft);border-bottom:1px solid var(--ln);font-size:13px;color:var(--mu);text-align:center;padding:7px}
+@media (max-width:860px){
+  .wrap{padding:0 16px}
+  header .wrap{height:60px}
+  .brand b{font-size:16px}
+  .upd{display:none}
+  .kpi{grid-template-columns:1fr 1fr}
+  .kpi div:nth-child(2){border-right:0}
+  .kpi div:nth-child(-n+2){border-bottom:1px solid var(--ln)}
+  .kpi b{font-size:28px}
+  .grid2{grid-template-columns:1fr}
+  .search{width:100%}
+  .alert{flex-direction:column;align-items:flex-start;gap:10px}
+  .tbl thead{display:none}
+  .tbl,.tbl tbody,.tbl tr,.tbl td{display:block;width:100%}
+  .tbl tr{border-bottom:1px solid var(--ln);padding:14px 2px;display:grid;grid-template-columns:1fr auto;gap:4px 10px}
+  .tbl td{border:0;padding:0}
+  .tbl tr.new td:first-child{box-shadow:none}
+  .tbl tr.new{box-shadow:inset 2px 0 0 var(--g);padding-left:12px}
+  .tbl td.c-nm{grid-column:1;grid-row:1;font-size:16px}
+  .tbl td.c-st{grid-column:2;grid-row:1 / span 2;align-self:start}
+  .tbl td.c-tel{grid-column:1;grid-row:2}
+  .tbl td.c-t,.tbl td.c-vis,.tbl td.c-code{grid-column:1 / -1;font-size:13.5px;color:var(--mu)}
+  .tbl td.c-t small{display:inline;margin-left:6px}
+  .tbl td.c-vis:before{content:"방문 희망 ";color:var(--mu)}
+  .tbl td.c-code:before{content:"들어온 영상 ";color:var(--mu)}
+  .tbl td.c-vis:empty,.tbl td.c-topic:empty{display:none}
+  .tbl td.c-topic{grid-column:1 / -1;max-width:none}
+  .tbl td.c-memo{grid-column:1 / -1}
+  .perf thead{display:table-header-group}
+  .perf .hide-m{display:none}
+}
+</style>
+</head><body>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+var S = window.SITE || {};
+var API = S.api || '';
+var KEYNAME = 'dash_key_' + location.pathname;
+var DEMO = /[?&]demo/.test(location.search) || API === 'TEST';
+var ST_LABEL = {'':'새 신청'};
+var STATUSES = ['', '연락함', '부재', '방문 예약', '방문', '계약', '보류'];
+var state = { data:null, period:'7', status:'all', q:'', showTest:false };
+var LS={get:function(k){try{return localStorage.getItem(k);}catch(e){return null;}},set:function(k,v){try{localStorage.setItem(k,v);}catch(e){}},del:function(k){try{localStorage.removeItem(k);}catch(e){}}};
+var $ = function(s){ return document.querySelector(s); };
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function toast(t){ var e=$('#toast'); e.textContent=t; e.classList.add('on'); clearTimeout(e._t); e._t=setTimeout(function(){e.classList.remove('on');},1800); }
+
+// 열쇠: 주소 뒤 #k=... 로 받으면 저장하고 주소창에서 지움
+var m = location.hash.match(/k=([^&]+)/);
+if (m) { LS.set(KEYNAME, decodeURIComponent(m[1])); history.replaceState(null,'',location.pathname+location.search); }
+var KEY = LS.get(KEYNAME) || '';
+
+function lockScreen(err){
+  $('#app').innerHTML = '<div class="lock"><div class="brand"><small>Dashboard</small></div><h1>'+esc(S.name||'상담 신청 현황')+'</h1>'+
+   '<p>담당자만 볼 수 있는 화면입니다.<br>받으신 열쇠 링크로 들어오시거나, 열쇠를 넣어 주세요.</p>'+
+   '<input id="k" type="password" placeholder="열쇠" autocomplete="off"><div class="err">'+esc(err||'')+'</div>'+
+   '<button class="btn dark" id="kb">들어가기</button></div>';
+  $('#kb').onclick=function(){ KEY=$('#k').value.trim(); LS.set(KEYNAME,KEY); load(); };
+  $('#k').onkeydown=function(e){ if(e.key==='Enter') $('#kb').click(); };
+}
+
+function load(){
+  if (DEMO) { state.data = demo(); render(); return; }
+  if (!KEY) { lockScreen(); return; }
+  var b=$('#rf'); if(b) b.textContent='불러오는 중…';
+  fetch(API+'?k='+encodeURIComponent(KEY)+'&_='+Date.now()).then(function(r){return r.json();}).then(function(d){
+    if(!d.ok){ LS.del(KEYNAME); KEY=''; lockScreen(d.error==='key'?'열쇠가 맞지 않습니다.':'불러오지 못했습니다.'); return; }
+    state.data=d; render();
+  }).catch(function(){ if(state.data){ toast('새로 불러오지 못했습니다'); render(); } else lockScreen('연결이 안 됩니다. 잠시 뒤 다시 시도해 주세요.'); });
+}
+
+function post(body){
+  if (DEMO) return Promise.resolve({ok:true,status:body.status,memo:body.memo,first:''});
+  body.k=KEY;
+  return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(function(r){return r.json();});
+}
+
+/* ---------- 계산 ---------- */
+function day(s){ return String(s||'').slice(0,10); }
+function addDays(d,n){ var x=new Date(d+'T00:00:00'); x.setDate(x.getDate()+n); return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'); }
+function today(){ return day(state.data.now); }
+function inPeriod(t, p, offset){
+  if (p==='all') return true;
+  var n=parseInt(p,10), end=addDays(today(), -(offset||0)*n), start=addDays(end,-(n-1)), d=day(t);
+  return d>=start && d<=end;
+}
+function baseLeads(){ return state.data.leads.filter(function(l){ return state.showTest || !/^TEST/.test(l.c); }); }
+function periodLeads(off){ return baseLeads().filter(function(l){ return inPeriod(l.t,state.period,off); }); }
+function cnt(arr,f){ var n=0; arr.forEach(function(x){ if(f(x)) n++; }); return n; }
+var VISIT=['방문 예약','방문','계약'];
+
+/* ---------- 화면 ---------- */
+function render(){
+  var d=state.data, L=periodLeads(), prev=state.period==='all'?null:periodLeads(1);
+  var all=baseLeads(), waiting=all.filter(function(l){return !l.status;});
+  var pname={'1':'오늘','7':'최근 7일','30':'최근 30일','all':'전체 기간'}[state.period];
+  var h='';
+  if (DEMO) h+='<div class="demo">예시 데이터로 보는 화면입니다 (실제 고객 아님)</div>';
+  h+='<header><div class="wrap"><div class="brand"><small>Dashboard</small><b>'+esc(S.name||'')+'</b></div><div class="sp"></div>'+
+     '<span class="upd">'+esc(d.now)+' 기준</span>'+
+     (d.sheet?'<a class="btn" href="'+esc(d.sheet)+'" target="_blank" rel="noopener">시트 열기</a>':'')+
+     '<button class="btn dark" id="rf">새로고침</button></div></header>';
+  h+='<main><div class="wrap">';
+  h+='<div class="bar"><div class="chips" id="per">'+[['1','오늘'],['7','7일'],['30','30일'],['all','전체']].map(function(p){return '<button class="chip'+(state.period===p[0]?' on':'')+'" data-p="'+p[0]+'">'+p[1]+'</button>';}).join('')+'</div></div>';
+  h+='<div class="alert'+(waiting.length?' show':'')+'" id="al"><span>전체 기간에 아직 연락하지 않은 신청 <b>'+waiting.length+'건</b>이 있습니다. 신청 직후 전화가 가장 잘 연결됩니다.</span><div class="sp"></div><button class="btn" id="alb">새 신청만 보기</button></div>';
+
+  var n=L.length, pn=prev?prev.length:null;
+  var vis=cnt(L,function(l){return VISIT.indexOf(l.status)>=0;}), con=cnt(L,function(l){return l.status==='계약';});
+  var contacted=cnt(L,function(l){return !!l.status && l.status!=='부재';});
+  var diff = pn==null?'':(n-pn>0?'<em class="up">이전 같은 기간보다 '+(n-pn)+'건 많음</em>':(n-pn<0?'<em>이전 같은 기간보다 '+(pn-n)+'건 적음</em>':'<em>이전 같은 기간과 같음</em>'));
+  h+='<div class="kpi">'+
+    '<div><small>'+pname+' 신청</small><b>'+n+'<span>건</span></b>'+diff+'</div>'+
+    '<div><small>연락한 신청</small><b>'+contacted+'<span>건</span></b><em>'+(n?Math.round(contacted/n*100):0)+'% 연락 완료</em></div>'+
+    '<div><small>방문 예약 이상</small><b>'+vis+'<span>건</span></b><em>방문 예약 · 방문 · 계약</em></div>'+
+    '<div><small>계약</small><b>'+con+'<span>건</span></b><em>신청 대비 '+(n?Math.round(con/n*100):0)+'%</em></div>'+
+  '</div>';
+
+  // 신청 목록
+  var counts={all:L.length}; STATUSES.forEach(function(s){ counts[s]=cnt(L,function(l){return l.status===s;}); });
+  var rows=L.filter(function(l){ return state.status==='all' || l.status===state.status; })
+    .filter(function(l){ var q=state.q.replace(/-/g,''); return !q || (l.name+l.phone.replace(/-/g,'')+l.c+l.topic+l.memo).toLowerCase().indexOf(q.toLowerCase())>=0; })
+    .slice().reverse();
+  h+='<section class="sec"><div class="sec-h"><h2>신청 목록</h2><p>상태를 고르면 시트에 바로 저장됩니다</p><div class="sp"></div><input class="search" id="q" placeholder="이름 · 번호 · 영상 코드 찾기" value="'+esc(state.q)+'"></div>';
+  h+='<div class="chips" id="stf" style="margin-bottom:12px"><button class="chip'+(state.status==='all'?' on':'')+'" data-s="all">전체<i>'+counts.all+'</i></button>'+
+     STATUSES.map(function(s){ return '<button class="chip'+(state.status===s?' on':'')+'" data-s="'+esc(s)+'">'+esc(ST_LABEL[s]||s)+'<i>'+counts[s]+'</i></button>'; }).join('')+'</div>';
+  h+='<table class="tbl"><thead><tr><th>접수</th><th>이름</th><th>연락처</th><th>방문 희망</th><th>들어온 영상</th><th>문의</th><th>상태</th><th>메모</th></tr></thead><tbody>';
+  if(!rows.length) h+='<tr><td colspan="8" class="empty">해당하는 신청이 없습니다</td></tr>';
+  rows.forEach(function(l){
+    var t=l.t.slice(5).replace('-','.'), si=STATUSES.indexOf(l.status);
+    h+='<tr class="'+(l.status?'':'new')+'" data-row="'+l.row+'">'+
+      '<td class="t c-t">'+esc(t.slice(0,5))+'<small>'+esc(t.slice(6))+'</small></td>'+
+      '<td class="nm c-nm">'+esc(l.name)+(l.dup?'<span class="dup">중복</span>':'')+'</td>'+
+      '<td class="c-tel"><a class="tel" href="tel:'+esc(l.phone.replace(/-/g,''))+'">'+esc(l.phone)+'</a></td>'+
+      '<td class="vis c-vis">'+(l.date?esc(l.date.slice(5).replace('-','.'))+' '+esc(l.time||''):'')+'</td>'+
+      '<td class="c-code"><span class="code">'+esc(l.c)+'</span></td>'+
+      '<td class="topic c-topic">'+esc(l.topic)+'</td>'+
+      '<td class="c-st"><select class="st s'+si+'" data-row="'+l.row+'">'+STATUSES.map(function(s){return '<option value="'+esc(s)+'"'+(s===l.status?' selected':'')+'>'+esc(ST_LABEL[s]||s)+'</option>';}).join('')+'</select></td>'+
+      '<td class="c-memo"><input class="memo" data-row="'+l.row+'" value="'+esc(l.memo)+'" placeholder="메모"></td></tr>';
+  });
+  h+='</tbody></table></section>';
+
+  // 영상별 성과 + 날짜별
+  var codes={};
+  L.forEach(function(l){ var c=codes[l.c]=codes[l.c]||{lead:0,vis:0,con:0,view:0}; c.lead++; if(VISIT.indexOf(l.status)>=0)c.vis++; if(l.status==='계약')c.con++; });
+  Object.keys(d.viewDays||{}).forEach(function(k){ var p=k.split('|'); if(!state.showTest&&/^TEST/.test(p[1]))return; if(inPeriod(p[0],state.period,0)){ var c=codes[p[1]]=codes[p[1]]||{lead:0,vis:0,con:0,view:0}; c.view+=d.viewDays[k]; } });
+  var list=Object.keys(codes).map(function(k){return [k,codes[k]];}).sort(function(a,b){return b[1].lead-a[1].lead||b[1].view-a[1].view;});
+  var maxLead=Math.max.apply(null,[1].concat(list.map(function(x){return x[1].lead;})));
+  h+='<div class="grid2"><section class="sec"><div class="sec-h"><h2>영상별 성과</h2><p>링크 코드로 어느 영상에서 왔는지 셉니다</p></div>';
+  h+='<table class="tbl perf"><thead><tr><th>영상 코드</th><th class="n">페이지 열림</th><th class="n">신청</th><th class="n hide-m">신청률</th><th class="n">방문 이상</th><th class="n">계약</th><th class="hide-m" style="width:22%"></th></tr></thead><tbody>';
+  if(!list.length) h+='<tr><td colspan="7" class="empty">아직 기록이 없습니다</td></tr>';
+  list.forEach(function(x){ var c=x[1];
+    h+='<tr><td><span class="code">'+esc(x[0])+'</span></td><td class="n">'+c.view+'</td><td class="n"><b style="font-weight:600">'+c.lead+'</b></td><td class="n hide-m">'+(c.view?(Math.round(c.lead/c.view*1000)/10)+'%':'-')+'</td><td class="n">'+c.vis+'</td><td class="n">'+c.con+'</td><td class="hide-m"><div class="meter"><i style="width:'+Math.round(c.lead/maxLead*100)+'%"></i></div></td></tr>'; });
+  h+='</tbody></table></section>';
+
+  var span = state.period==='all'||state.period==='30' ? 30 : 14, t0=today(), dd=[];
+  for(var i=span-1;i>=0;i--) dd.push(addDays(t0,-i));
+  var per=dd.map(function(x){ return cnt(all,function(l){return day(l.t)===x;}); }), mx=Math.max.apply(null,[1].concat(per));
+  h+='<section class="sec"><div class="sec-h"><h2>날짜별 신청</h2><p>최근 '+span+'일</p></div><div class="chart"><div class="cols">'+
+     per.map(function(v){ return '<div>'+(v?'<b>'+v+'</b>':'')+'<span class="'+(v?'':'z')+'" style="height:'+(v?Math.max(4,v/mx*130):2)+'px"></span></div>'; }).join('')+'</div><div class="lbl">'+
+     dd.map(function(x,i){ return '<div>'+((i%(span>14?5:2)===0||i===dd.length-1)?x.slice(5).replace('-','.'):'')+'</div>'; }).join('')+'</div></div></section></div>';
+
+  h+='<div class="foot"><label><input type="checkbox" id="tst"'+(state.showTest?' checked':'')+'> TEST 코드 신청도 숫자에 넣기</label><span>숫자는 시트 \'신청\'·\'방문기록\' 탭에서 바로 계산합니다.</span>'+(DEMO?'':'<a href="#" id="lo">이 기기에서 열쇠 지우기</a>')+'</div>';
+  h+='</div></main>';
+  $('#app').innerHTML=h;
+  bind();
+}
+
+function bind(){
+  $('#rf').onclick=load;
+  document.querySelectorAll('#per .chip').forEach(function(b){ b.onclick=function(){ state.period=b.dataset.p; render(); }; });
+  document.querySelectorAll('#stf .chip').forEach(function(b){ b.onclick=function(){ state.status=b.dataset.s; render(); }; });
+  $('#alb').onclick=function(){ state.status=''; state.period='all'; render(); };
+  var q=$('#q'); q.oninput=function(){ state.q=q.value; var p=q.selectionStart; render(); var n=$('#q'); n.focus(); n.setSelectionRange(p,p); };
+  $('#tst').onchange=function(){ state.showTest=this.checked; render(); };
+  var lo=$('#lo'); if(lo) lo.onclick=function(e){ e.preventDefault(); LS.del(KEYNAME); KEY=''; lockScreen(); };
+  document.querySelectorAll('select.st').forEach(function(s){ s.onchange=function(){ save(s, {status:s.value}); }; });
+  document.querySelectorAll('input.memo').forEach(function(s){ s.onkeydown=function(e){ if(e.key==='Enter') s.blur(); };
+    s.onchange=function(){ save(s, {memo:s.value}); }; });
+}
+
+function save(el, patch){
+  var row=+el.dataset.row, l=state.data.leads.filter(function(x){return x.row===row;})[0]; if(!l) return;
+  var body={type:'status',row:row,phone:l.phone}; for(var k in patch) body[k]=patch[k];
+  el.classList.add('saving'); el.disabled=true;
+  post(body).then(function(r){
+    el.classList.remove('saving'); el.disabled=false;
+    if(!r.ok){ toast(r.error==='moved'?'시트 줄이 바뀌었습니다. 새로고침 후 다시 해 주세요':'저장하지 못했습니다'); load(); return; }
+    if(patch.status!=null){ l.status=r.status; if(r.first) l.first=r.first; render(); toast(l.name+' · '+(ST_LABEL[l.status]||l.status)+' 저장'); }
+    else { l.memo=r.memo; el.parentNode.classList.add('ok'); toast('메모 저장'); }
+  }).catch(function(){ el.classList.remove('saving'); el.disabled=false; toast('저장하지 못했습니다'); });
+}
+
+function demo(){
+  var now=new Date(), pad=function(n){return String(n).padStart(2,'0');};
+  var f=function(dt){return dt.getFullYear()+'-'+pad(dt.getMonth()+1)+'-'+pad(dt.getDate())+' '+pad(dt.getHours())+':'+pad(dt.getMinutes());};
+  var names=['김OO','이OO','박OO','최OO','정OO','강OO','조OO','윤OO','장OO','임OO','한OO','오OO','서OO','신OO','권OO','황OO','안OO','송OO','류OO','홍OO'];
+  var cs=['IG_HOOK1','IG_HOOK1','IG_HOOK1','YT_ANN1','IG_CMP1','IG_LOC1','KAKAO1','DIRECT'];
+  var sts=['','','연락함','연락함','부재','방문 예약','방문 예약','방문','계약','보류'];
+  var tps=['84타입 남은 호수','계약금 조건','중도금 대출','','모델하우스 위치','전매 시점'];
+  var leads=[], seed=7; var rnd=function(){ seed=(seed*9301+49297)%233280; return seed/233280; };
+  for(var i=0;i<46;i++){ var dt=new Date(now.getTime()-Math.floor(rnd()*20*24*60)*60000); var vd=new Date(dt.getTime()+(1+Math.floor(rnd()*4))*86400000);
+    leads.push({row:i+2,t:f(dt),name:names[i%names.length],phone:'010-'+(1000+Math.floor(rnd()*8999))+'-'+(1000+Math.floor(rnd()*8999)),topic:tps[i%tps.length],
+      date:rnd()>.4?f(vd).slice(0,10):'',time:['11:00 ~ 12:00','14:00 ~ 15:00','16:00 ~ 17:00'][i%3],c:cs[Math.floor(rnd()*cs.length)],dup:i===9?'중복':'',status:(now-dt<36e5*30)?'':sts[Math.floor(rnd()*sts.length)],first:'',memo:i%7===0?'주말 방문 희망':''}); }
+  leads.sort(function(a,b){return a.t<b.t?-1:1;}); leads.forEach(function(l,i){l.row=i+2;});
+  var vd2={}; for(var j=0;j<20;j++){ var dd=f(new Date(now.getTime()-j*86400000)).slice(0,10); cs.forEach(function(c,ci){ vd2[dd+'|'+c]=(vd2[dd+'|'+c]||0)+Math.floor(rnd()*(ci<3?14:6)); }); }
+  return {ok:true,now:f(now),sheet:'',leads:leads,views:{},viewDays:vd2};
+}
+
+load();
+})();
+</script>
+</body></html>
